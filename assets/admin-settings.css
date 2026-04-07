@@ -1,0 +1,10 @@
+.blanc-modal-meta { margin-bottom: 8px; }
+.blanc-modal-meta p { margin-bottom: 10px; }
+.blanc-modal-meta .description { display: block; font-style: italic; color: #666; margin-top: 4px; font-size: 12px; }
+
+/* Admin UI helper classes */
+.bb-form-seed { margin-bottom:12px; }
+.bb-inline-form { display:inline; margin-left:6px; }
+.chatbot-transcript { white-space: pre-wrap; background:#fff; border:1px solid #ddd; padding:12px; }
+.chatbot-messages { margin-top:12px; }
+.chatbot-message { margin-bottom:10px; }

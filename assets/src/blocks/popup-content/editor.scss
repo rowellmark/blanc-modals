@@ -1,0 +1,48 @@
+.blanc-popup-content {
+    border: 2px dashed #007cba;
+    border-radius: 8px;
+    padding: 20px;
+    min-height: 120px;
+    background: #f0f6fc;
+
+    .blanc-popup-content-editor__label {
+        text-align: center;
+        color: #007cba;
+        font-weight: 600;
+        margin-bottom: 12px;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+}
+
+/* Device selector in inspector */
+.blanc-device-selector {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e0e0e0;
+
+    .components-button-group {
+        display: flex;
+        gap: 2px;
+    }
+
+    &__btn {
+        &.is-active {
+            background: #007cba;
+            color: #fff;
+
+            &:hover {
+                background: #006ba1;
+                color: #fff;
+            }
+        }
+
+        // Flip the tablet icon for landscape
+        &:nth-child(2) svg {
+            transform: rotate(-90deg);
+        }
+    }
+}

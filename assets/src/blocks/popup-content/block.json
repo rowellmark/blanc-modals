@@ -1,0 +1,64 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "blanc-modals/popup-content",
+    "version": "1.0.0",
+    "title": "Popup Content",
+    "category": "blanc-blocks",
+    "icon": "editor-expand",
+    "description": "Build your modal popup content using any blocks inside.",
+    "textdomain": "blanc-modals",
+    "example": {},
+    "allowedPostTypes": ["blanc_modal"],
+    "attributes": {
+        "uniqueId": {
+            "type": "string",
+            "default": ""
+        },
+        "borderRadius": {
+            "type": "object",
+            "default": {
+                "desktop": "10",
+                "tabletlandscape": "",
+                "tablet": "",
+                "mobile": ""
+            }
+        },
+        "maxWidth": {
+            "type": "object",
+            "default": {
+                "desktop": "600",
+                "tabletlandscape": "",
+                "tablet": "",
+                "mobile": ""
+            }
+        },
+        "maxHeight": {
+            "type": "object",
+            "default": {
+                "desktop": "",
+                "tabletlandscape": "",
+                "tablet": "",
+                "mobile": ""
+            }
+        }
+    },
+    "supports": {
+        "html": false,
+        "className": false,
+        "multiple": false,
+        "reusable": false,
+        "color": {
+            "background": true,
+            "text": true
+        },
+        "spacing": {
+            "padding": true
+        }
+    },
+    "editorScript": "file:./index.js",
+    "editorStyle": "file:./index.css",
+    "style": "file:./style-index.css",
+    "render": "file:./render.php",
+    "viewScript": "file:./view.js"
+}

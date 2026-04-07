@@ -1,0 +1,22 @@
+{
+  "assets/src/admin/js/editor-sidebar.js": {
+    "file": "admin/editor-sidebar.js",
+    "name": "admin/editor-sidebar",
+    "src": "assets/src/admin/js/editor-sidebar.js",
+    "isEntry": true,
+    "css": [
+      "editor-sidebar.css"
+    ]
+  },
+  "assets/src/frontend/js/modal.js": {
+    "file": "frontend/modal.js",
+    "name": "frontend/modal",
+    "src": "assets/src/frontend/js/modal.js",
+    "isEntry": true
+  },
+  "assets/src/frontend/scss/modal.scss": {
+    "file": "frontend/blanc-modal.css",
+    "src": "assets/src/frontend/scss/modal.scss",
+    "isEntry": true
+  }
+}
