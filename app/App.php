@@ -7,7 +7,7 @@
  * @package Blanc\Modals
  */
 
-namespace Blanc\Modals\App;
+namespace BuildForUser\Modals\App;
 
 if (! defined('ABSPATH')) {
     exit;
@@ -49,7 +49,7 @@ class App
         if (! function_exists('register_block_type')) return;
 
         // Register blocks from block.json (wp-scripts build output)
-        $blocks_dir = BLANC_MODALS_DIR . 'assets/build/blocks/';
+        $blocks_dir = BUILDFORUSER_MODALS_DIR . 'assets/build/blocks/';
 
         if (is_dir($blocks_dir . 'popup-content')) {
             register_block_type($blocks_dir . 'popup-content');
@@ -61,10 +61,10 @@ class App
     }
 
     /**
-     * Register the "Blanc Blocks" block category if it doesn't already exist.
+     * Register the "BuildForUser Blocks" block category if it doesn't already exist.
      *
      * @param  array[] $categories Existing block categories.
-     * @return array[] Modified categories with "Blanc Blocks" prepended.
+     * @return array[] Modified categories with "BuildForUser Blocks" prepended.
      */
     public function register_block_category($categories)
     {
@@ -75,7 +75,7 @@ class App
         }
         array_unshift($categories, [
             'slug'  => 'blanc-blocks',
-            'title' => 'Blanc Blocks',
+            'title' => 'BuildForUser Blocks',
             'icon'  => 'editor-expand',
         ]);
         return $categories;
@@ -85,46 +85,49 @@ class App
      * Register REST API routes used by the block editor sidebar.
      *
      * Routes:
-     * - GET /blanc-modals/v1/post-types — Public post types for display rule targeting.
-     * - GET /blanc-modals/v1/modals     — Published modals for the popup-button selector.
+     * - GET /buildforuser-modals/v1/post-types — Public post types for display rule targeting.
+     * - GET /buildforuser-modals/v1/modals     — Published modals for the popup-button selector.
      */
     public function register_rest_fields()
     {
-        // Expose public post types for the sidebar display rules
-        register_rest_route('blanc-modals/v1', '/post-types', [
-            'methods'             => 'GET',
-            'callback'            => function () {
-                $types  = get_post_types(['public' => true], 'objects');
-                $result = [];
-                foreach ($types as $pt) {
-                    if ($pt->name === 'blanc_modal') continue;
-                    $result[] = ['value' => $pt->name, 'label' => $pt->label];
-                }
-                return rest_ensure_response($result);
-            },
-            'permission_callback' => function () {
-                return current_user_can('edit_posts');
-            },
-        ]);
+        $namespaces = ['buildforuser-modals/v1', 'blanc-modals/v1'];
+        foreach ($namespaces as $ns) {
+            // Expose public post types for the sidebar display rules
+            register_rest_route($ns, '/post-types', [
+                'methods'             => 'GET',
+                'callback'            => function () {
+                    $types  = get_post_types(['public' => true], 'objects');
+                    $result = [];
+                    foreach ($types as $pt) {
+                        if ($pt->name === 'blanc_modal') continue;
+                        $result[] = ['value' => $pt->name, 'label' => $pt->label];
+                    }
+                    return rest_ensure_response($result);
+                },
+                'permission_callback' => function () {
+                    return current_user_can('edit_posts');
+                },
+            ]);
 
-        // Expose published modals for popup-button block
-        register_rest_route('blanc-modals/v1', '/modals', [
-            'methods'             => 'GET',
-            'callback'            => function () {
-                $modals = get_posts([
-                    'post_type'      => 'blanc_modal',
-                    'post_status'    => 'publish',
-                    'posts_per_page' => -1,
-                ]);
-                $result = [];
-                foreach ($modals as $m) {
-                    $result[] = ['value' => (string) $m->ID, 'label' => $m->post_title];
-                }
-                return rest_ensure_response($result);
-            },
-            'permission_callback' => function () {
-                return current_user_can('edit_posts');
-            },
-        ]);
+            // Expose published modals for popup-button block
+            register_rest_route($ns, '/modals', [
+                'methods'             => 'GET',
+                'callback'            => function () {
+                    $modals = get_posts([
+                        'post_type'      => 'blanc_modal',
+                        'post_status'    => 'publish',
+                        'posts_per_page' => -1,
+                    ]);
+                    $result = [];
+                    foreach ($modals as $m) {
+                        $result[] = ['value' => (string) $m->ID, 'label' => $m->post_title];
+                    }
+                    return rest_ensure_response($result);
+                },
+                'permission_callback' => function () {
+                    return current_user_can('edit_posts');
+                },
+            ]);
+        }
     }
 }

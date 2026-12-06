@@ -11,17 +11,7 @@
   "example": {},
   "supports": {
     "html": false,
-    "className": false,
-    "color": {
-      "background": true,
-      "text": true
-    },
-    "typography": {
-      "fontSize": true
-    },
-    "spacing": {
-      "padding": true
-    }
+    "className": false
   },
   "attributes": {
     "uniqueId": {
@@ -35,6 +25,165 @@
     "text": {
       "type": "string",
       "default": "Open Modal"
+    },
+    "textColor": {
+      "type": "string",
+      "default": ""
+    },
+    "backgroundColor": {
+      "type": "string",
+      "default": ""
+    },
+    "backgroundGradient": {
+      "type": "string",
+      "default": ""
+    },
+    "borderColor": {
+      "type": "string",
+      "default": ""
+    },
+    "hoverBackgroundColor": {
+      "type": "string",
+      "default": ""
+    },
+    "hoverBackgroundGradient": {
+      "type": "string",
+      "default": ""
+    },
+    "hoverTextColor": {
+      "type": "string",
+      "default": ""
+    },
+    "hoverBorderColor": {
+      "type": "string",
+      "default": ""
+    },
+    "width": {
+      "type": "string",
+      "default": ""
+    },
+    "responsiveWidth": {
+      "type": "object",
+      "default": {
+        "desktop": "",
+        "tabletlandscape": "",
+        "tablet": "",
+        "mobile": ""
+      }
+    },
+    "height": {
+      "type": "string",
+      "default": ""
+    },
+    "responsiveHeight": {
+      "type": "object",
+      "default": {
+        "desktop": "",
+        "tabletlandscape": "",
+        "tablet": "",
+        "mobile": ""
+      }
+    },
+    "maxWidth": {
+      "type": "string",
+      "default": ""
+    },
+    "responsiveMaxWidth": {
+      "type": "object",
+      "default": {
+        "desktop": "",
+        "tabletlandscape": "",
+        "tablet": "",
+        "mobile": ""
+      }
+    },
+    "borderWidth": {
+      "type": "string",
+      "default": ""
+    },
+    "borderRadius": {
+      "type": "string",
+      "default": ""
+    },
+    "responsiveBorderRadius": {
+      "type": "object",
+      "default": {
+        "desktop": "",
+        "tabletlandscape": "",
+        "tablet": "",
+        "mobile": ""
+      }
+    },
+    "boxShadow": {
+      "type": "string",
+      "default": ""
+    },
+    "hoverBoxShadow": {
+      "type": "string",
+      "default": ""
+    },
+    "fontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "customFontSize": {
+      "type": "string",
+      "default": ""
+    },
+    "responsiveFontSize": {
+      "type": "object",
+      "default": {
+        "desktop": "",
+        "tabletlandscape": "",
+        "tablet": "",
+        "mobile": ""
+      }
+    },
+    "fontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "customPadding": {
+      "type": "string",
+      "default": ""
+    },
+    "responsivePadding": {
+      "type": "object",
+      "default": {
+        "desktop": "",
+        "tabletlandscape": "",
+        "tablet": "",
+        "mobile": ""
+      }
+    },
+    "customMargin": {
+      "type": "string",
+      "default": ""
+    },
+    "responsiveMargin": {
+      "type": "object",
+      "default": {
+        "desktop": "",
+        "tabletlandscape": "",
+        "tablet": "",
+        "mobile": ""
+      }
+    },
+    "contentDirection": {
+      "type": "string",
+      "default": "row"
+    },
+    "contentJustify": {
+      "type": "string",
+      "default": "center"
+    },
+    "contentAlign": {
+      "type": "string",
+      "default": "center"
+    },
+    "contentGap": {
+      "type": "string",
+      "default": ""
     }
   },
   "editorScript": "file:./index.js",

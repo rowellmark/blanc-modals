@@ -26,6 +26,24 @@
         "mobile": ""
       }
     },
+    "width": {
+      "type": "object",
+      "default": {
+        "desktop": "",
+        "tabletlandscape": "",
+        "tablet": "",
+        "mobile": ""
+      }
+    },
+    "height": {
+      "type": "object",
+      "default": {
+        "desktop": "",
+        "tabletlandscape": "",
+        "tablet": "",
+        "mobile": ""
+      }
+    },
     "maxWidth": {
       "type": "object",
       "default": {
@@ -43,6 +61,26 @@
         "tablet": "",
         "mobile": ""
       }
+    },
+    "backgroundColor": {
+      "type": "string",
+      "default": ""
+    },
+    "boxShadow": {
+      "type": "string",
+      "default": ""
+    },
+    "borderColor": {
+      "type": "string",
+      "default": ""
+    },
+    "borderWidth": {
+      "type": "string",
+      "default": ""
+    },
+    "borderStyle": {
+      "type": "string",
+      "default": "solid"
     }
   },
   "supports": {
@@ -51,7 +89,6 @@
     "multiple": false,
     "reusable": false,
     "color": {
-      "background": true,
       "text": true
     },
     "spacing": {

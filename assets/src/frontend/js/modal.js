@@ -4,7 +4,7 @@
  *
  * Exposes the `BlancModal` class on `window.BlancModal` and auto-initializes
  * an instance at `window.blancModal` on DOMContentLoaded. Supports four trigger
- * types (page_load, scroll, exit_intent, floating), gallery navigation with
+ * types (page_load, scroll, exit_intent, floating, button_click), gallery navigation with
  * optional Embla Carousel, frequency control, and lifecycle callbacks.
  *
  * @module BlancModal
@@ -56,6 +56,7 @@
 
             this.opts = this._merge(defaults, options);
             this.activeModal = null;
+            this.previousActiveElement = null;
             this.galleryIndex = -1;
             this.galleryGroup = null;
             this._exitIntentBound = false;
@@ -76,6 +77,9 @@
                 : idOrEl;
 
             if (!modal) return;
+
+            // Remember previous focused element for a11y restore
+            this.previousActiveElement = ctx.trigger || (document.activeElement && document.activeElement !== document.body ? document.activeElement : null);
 
             this._callback('beforeOpen', { id: this._getId(modal), modal, ...ctx });
 
@@ -150,6 +154,17 @@
                 if (this.activeModal === modal) {
                     this.activeModal = null;
                 }
+
+                // Restore focus to original trigger element for a11y
+                if (this.previousActiveElement && typeof this.previousActiveElement.focus === 'function') {
+                    try {
+                        this.previousActiveElement.focus({ preventScroll: true });
+                    } catch (err) {
+                        // Element may have detached
+                    }
+                    this.previousActiveElement = null;
+                }
+
                 this._callback('afterClose', { id: this._getId(modal), modal, ...ctx });
             };
 
@@ -195,7 +210,7 @@
         /**
          * Initialize auto-trigger handlers from WordPress-rendered modal configs.
          *
-         * Each config object should have: { id, postId, type, frequency, delay?, scroll?, position? }.
+         * Each config object should have: { id, postId, type, frequency, delay?, scroll?, inactivityDelay?, position? }.
          *
          * @param {Object[]} configs Array of modal configuration objects from `window.BlancModalConfigs`.
          */
@@ -215,11 +230,51 @@
                     case 'exit_intent':
                         this._triggerExitIntent(cfg);
                         break;
+                    case 'inactivity':
+                        this._triggerInactivity(cfg);
+                        break;
                     case 'floating':
                         this._triggerFloating(cfg);
                         break;
+                    case 'button_click':
+                        break;
                 }
             });
+
+            // Check if page URL query parameter or hash targets a specific modal
+            this._checkUrlTriggers(configs);
+        }
+
+        /** @private Check URL query parameters (?modal=ID, ?preview_modal=ID) and hash (#blanc-modal-ID) to open targeted modal. */
+        _checkUrlTriggers(configs) {
+            const handleUrl = () => {
+                const params = new URLSearchParams(window.location.search);
+                const queryId = params.get('modal') || params.get('preview_modal');
+                const hash = window.location.hash ? window.location.hash.replace(/^#/, '') : '';
+
+                if (queryId) {
+                    const match = configs.find(c => String(c.postId) === queryId || c.slug === queryId || c.id === queryId);
+                    if (match) {
+                        this.open(match.id, { trigger: 'url_query' });
+                        return;
+                    }
+                }
+
+                if (hash) {
+                    const match = configs.find(c => c.id === hash || c.slug === hash || `blanc-modal-${c.postId}` === hash);
+                    if (match) {
+                        this.open(match.id, { trigger: 'url_hash' });
+                        return;
+                    }
+                    const el = document.querySelector(`[data-blanc-modal="${hash}"]`) || document.getElementById(hash);
+                    if (el && el.classList.contains('blancModal')) {
+                        this.open(el, { trigger: 'url_hash' });
+                    }
+                }
+            };
+
+            handleUrl();
+            window.addEventListener('hashchange', handleUrl);
         }
 
         /** @private Trigger a page_load modal after the configured delay. */
@@ -259,10 +314,13 @@
             window.addEventListener('scroll', handler, { passive: true });
         }
 
-        /** @private Trigger an exit-intent modal when the cursor leaves the viewport top. */
+        /** @private Trigger an exit-intent modal when the cursor leaves top (desktop) or fast upward scroll / visibility change (mobile). */
         _triggerExitIntent(cfg) {
-            const handler = (e) => {
-                if (e.clientY > 10) return;
+            let triggered = false;
+
+            const fire = () => {
+                if (triggered) return;
+                triggered = true;
                 if (this._shouldSkip(cfg)) return;
 
                 const delay = (cfg.delay || 0) * 1000;
@@ -275,11 +333,68 @@
                     this.open(cfg.id);
                     this._markShown(cfg);
                 }
-                document.removeEventListener('mouseout', handler);
             };
 
-            document.addEventListener('mouseout', handler);
-            this._exitIntentModals.push({ cfg, handler });
+            // Desktop cursor exit detection
+            const mouseHandler = (e) => {
+                if (e.clientY <= 10) {
+                    fire();
+                    document.removeEventListener('mouseout', mouseHandler);
+                }
+            };
+            document.addEventListener('mouseout', mouseHandler);
+            this._exitIntentModals.push({ cfg, handler: mouseHandler });
+
+            // Mobile exit intent: detect rapid upward scroll after deep reading
+            let maxScrollY = 0;
+            const scrollExitHandler = () => {
+                if (triggered) {
+                    window.removeEventListener('scroll', scrollExitHandler);
+                    return;
+                }
+                const currentY = window.scrollY || 0;
+                if (currentY > maxScrollY) {
+                    maxScrollY = currentY;
+                }
+                // If user scrolled > 350px and quickly scrolled up > 120px
+                if (maxScrollY > 350 && (maxScrollY - currentY) > 120) {
+                    fire();
+                    window.removeEventListener('scroll', scrollExitHandler);
+                }
+            };
+            window.addEventListener('scroll', scrollExitHandler, { passive: true });
+        }
+
+        /** @private Trigger modal when visitor has been idle/inactive for configured seconds. */
+        _triggerInactivity(cfg) {
+            const delay = (cfg.inactivityDelay || 30) * 1000;
+            let idleTimer = null;
+            let fired = false;
+
+            const resetTimer = () => {
+                if (fired || this.activeModal) return;
+                if (idleTimer) clearTimeout(idleTimer);
+                idleTimer = setTimeout(() => {
+                    if (this._shouldSkip(cfg) || this.activeModal) return;
+                    fired = true;
+                    this.open(cfg.id);
+                    this._markShown(cfg);
+                    cleanup();
+                }, delay);
+            };
+
+            const cleanup = () => {
+                if (idleTimer) clearTimeout(idleTimer);
+                ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'].forEach(evt => {
+                    document.removeEventListener(evt, resetTimer);
+                });
+            };
+
+            ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'].forEach(evt => {
+                document.addEventListener(evt, resetTimer, { passive: true });
+            });
+
+            resetTimer();
         }
 
         /** @private Reveal a floating modal immediately (no overlay). */
@@ -297,6 +412,7 @@
          * @returns {boolean} True if the modal should NOT be shown.
          */
         _shouldSkip(cfg) {
+            if (cfg.preview === true) return false;
             if (cfg.frequency === 'always') return false;
 
             const key = 'blanc_modal_' + cfg.postId;
@@ -373,6 +489,38 @@
             });
 
             document.addEventListener('keydown', e => {
+                const openTrigger = e.target.closest('[data-blanc-modal-open][role="button"]');
+                if (openTrigger && (e.key === 'Enter' || e.key === ' ')) {
+                    const id = openTrigger.dataset.blancModalOpen;
+                    this.open(id, { trigger: openTrigger });
+                    e.preventDefault();
+                    return;
+                }
+
+                // Accessible Tab Focus Trap inside non-floating modals
+                if (e.key === 'Tab' && this.activeModal && !this.activeModal.classList.contains('blancModal--floating')) {
+                    const focusables = Array.from(this.activeModal.querySelectorAll(
+                        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                    )).filter(el => el.offsetWidth > 0 || el.offsetHeight > 0 || el === document.activeElement);
+
+                    if (focusables.length > 0) {
+                        const firstEl = focusables[0];
+                        const lastEl = focusables[focusables.length - 1];
+
+                        if (e.shiftKey) {
+                            if (document.activeElement === firstEl || !this.activeModal.contains(document.activeElement)) {
+                                lastEl.focus();
+                                e.preventDefault();
+                            }
+                        } else {
+                            if (document.activeElement === lastEl || !this.activeModal.contains(document.activeElement)) {
+                                firstEl.focus();
+                                e.preventDefault();
+                            }
+                        }
+                    }
+                }
+
                 if (this.opts.enableEscapeKey && e.key === 'Escape') {
                     document.querySelectorAll('.blancModal.is-open')
                         .forEach(p => {

@@ -8,7 +8,7 @@
  * @package Blanc\Modals
  */
 
-namespace Blanc\Modals\Controllers;
+namespace BuildForUser\Modals\Controllers;
 
 if (! defined('ABSPATH')) exit;
 

@@ -5,7 +5,7 @@ export default defineConfig({
   root: process.cwd(),
   build: {
     outDir: 'assets/dist',
-    emptyOutDir: true,
+    emptyOutDir: false,
     manifest: true,
     rollupOptions: {
       input: {

@@ -1,13 +1,136 @@
 /* Frontend styles for popup-button block */
 .blanc-popup-button {
-    .blancModal-trigger {
-        cursor: pointer;
-        padding: 10px 24px;
-        border-radius: 6px;
-        border: 1px solid #007cba;
-        background: #007cba;
-        color: #fff;
-        font-size: 14px;
-        font-weight: 500;
+    align-items: center;
+    box-shadow: var(--blanc-popup-button-box-shadow, none);
+    box-sizing: border-box;
+    cursor: pointer;
+    display: inline-flex;
+    justify-content: center;
+    margin: var(--blanc-popup-button-margin, 0) !important;
+    max-width: var(--blanc-popup-button-max-width, none);
+    padding: var(--blanc-popup-button-padding, 10px 24px) !important;
+    border-radius: var(--blanc-popup-button-border-radius, 6px);
+    border: var(--blanc-popup-button-border-width, 1px) solid var(--blanc-popup-button-border-color, #fff) !important;
+    /* Background is handled by ::before / ::after for opacity transition */
+    background: transparent !important;
+    color: var(--blanc-popup-button-color, #fff);
+    position: relative;
+    text-decoration: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+    vertical-align: middle;
+    white-space: normal;
+    width: var(--blanc-popup-button-width, 250px);
+    flex-shrink: 0;
+    height: var(--blanc-popup-button-height, auto);
+
+    /* Normal background layer */
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        transition: opacity 0.5s ease;
+        z-index: 0;
+    }
+
+    &::before {
+        background: var(--blanc-popup-button-bg, var(--blanc-popup-button-solid-bg, transparent));
+        opacity: 1;
+    }
+
+    /* Hover background layer */
+    &::after {
+        background: var(--blanc-popup-button-hover-bg,
+                var(--blanc-popup-button-hover-solid-bg,
+                    var(--blanc-popup-button-bg, var(--blanc-popup-button-solid-bg, transparent))));
+        opacity: 0;
+    }
+
+    .blanc-popup-button__inner,
+    .blanc-popup-button__inner * {
+        color: var(--blanc-popup-button-color, #fff) !important;
+    }
+
+    &:hover,
+    &:focus {
+        box-shadow: var(--blanc-popup-button-hover-box-shadow,
+                var(--blanc-popup-button-box-shadow, none));
+        border-color: var(--blanc-popup-button-hover-border-color,
+                var(--blanc-popup-button-border-color,
+                    var(--blanc-popup-button-hover-solid-bg,
+                        var(--blanc-popup-button-solid-bg, transparent))));
+        color: var(--blanc-popup-button-hover-color,
+                var(--blanc-popup-button-color, #fff));
+
+        &::before {
+            opacity: 0;
+        }
+
+        &::after {
+            opacity: 1;
+        }
+
+        .blanc-popup-button__inner,
+        .blanc-popup-button__inner * {
+            color: var(--blanc-popup-button-hover-color,
+                    var(--blanc-popup-button-color, #fff)) !important;
+        }
+    }
+
+    &[aria-disabled="true"] {
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+}
+
+.blanc-popup-button__inner {
+    align-items: var(--blanc-popup-button-content-align, center);
+    color: inherit;
+    display: flex;
+    flex-direction: var(--blanc-popup-button-content-direction, row);
+    gap: var(--blanc-popup-button-content-gap, 0);
+    justify-content: var(--blanc-popup-button-content-justify, center);
+    position: relative;
+    width: 100%;
+    z-index: 1;
+
+    >* {
+        color: inherit;
+        margin: 0;
+        max-width: 100%;
+    }
+
+    .wp-block,
+    p,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        color: inherit;
+        margin-bottom: 0;
+        margin-top: 0;
+    }
+
+    a {
+        color: inherit;
+    }
+}
+
+.blanc-popup-button__legacy-text {
+    display: inline-block;
+}
+
+@media (max-width: 1024px) {
+    .blanc-popup-button {}
+}
+
+@media (max-width: 767px) {
+    .blanc-popup-button {
+        --blanc-popup-button-width: 280px !important;
+        --blanc-popup-button-max-width: 100%;
     }
 }

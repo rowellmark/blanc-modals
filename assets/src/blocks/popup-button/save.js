@@ -1,13 +1,18 @@
 /**
  * Popup Button block save component.
  *
- * Returns null because this is a fully dynamic block — all frontend HTML
- * is rendered server-side via render.php.
+ * Serializes inner block content for the dynamic popup button render callback.
  */
 
-/** @returns {null} No editor-saved markup; server-rendered only. */
+import { useInnerBlocksProps } from "@wordpress/block-editor"
+
+/** @returns {JSX.Element} Serialized inner blocks content. */
 const Save = () => {
-	return null
+	const innerBlocksProps = useInnerBlocksProps.save({
+		className: "blanc-popup-button__inner",
+	})
+
+	return <div {...innerBlocksProps} />
 }
 
 export default Save
