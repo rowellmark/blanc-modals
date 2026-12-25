@@ -3,3 +3,6 @@
 # dependencies
 /node_modules
 /dist
+
+# Locally built release zips
+/releases/

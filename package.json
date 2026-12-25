@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "release": "node release-plugin.js",
+    "release:publish": "node release-plugin.js --publish",
     "dev": "concurrently \"vite\" \"wp-scripts start --webpack-src-dir=assets/src/blocks --output-path=assets/build/blocks\"",
     "build": "vite build && wp-scripts build --webpack-src-dir=assets/src/blocks --output-path=assets/build/blocks",
     "package": "node build-plugin.js",
